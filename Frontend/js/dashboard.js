@@ -275,6 +275,12 @@ export async function admin(ctx){
     content=`
       <section class="panel">
         <h2>${L('Счета клиник','Клиникалардың шоттары')}</h2>
+        <form id="invoice-generate-form" class="toolbar" novalidate>
+        <input type="month" id="invoice-month" required>
+        <button class="btn primary" type="submit">
+        ${L('Сформировать счета','Шоттарды қалыптастыру')}
+        </button>
+        </form>
         ${financeInvoices.length?financeInvoices.map(i=>`
           <div class="clinic-list-row">
             <div>
@@ -358,6 +364,32 @@ export async function admin(ctx){
           b.disabled=false;
         }
       };
+
+      const invoiceForm=document.querySelector('#invoice-generate-form');
+      if(invoiceForm)invoiceForm.onsubmit=async e=>{
+        e.preventDefault();
+
+        const month=invoiceForm.querySelector('#invoice-month').value;
+        if(!month)return;
+        if(!await ask(
+        L('Сформировать счета за выбранный месяц?','Таңдалған айға шоттарды қалыптастыру керек пе?'),
+        L('Будут созданы счета на основе начислений клиник.','Шоттар клиникалардың есептелген сомалары негізінде жасалады.'),
+        L('Сформировать','Қалыптастыру')
+      ))return;
+      const b=invoiceForm.querySelector('button');
+      b.disabled=true;
+      try{
+        await api('/admin/invoices/generate',{
+          method:'POST',
+          body:{service_month:month+'-01'}
+        });
+        toast(L('Счета сформированы','Шоттар қалыптастырылды'));
+        ctx.render();
+      }catch(e){
+        toast(errorText(e));
+        b.disabled=false;
+      }
+    };
 
       document.querySelectorAll('[data-receipt-view]').forEach(b=>b.onclick=async()=>{
       const receiptWindow=window.open('about:blank','_blank');

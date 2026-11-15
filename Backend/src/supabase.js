@@ -132,6 +132,15 @@ return {
         p_action: action,
         p_reason: reason
       }
+    }),
+
+  adminGenerateInvoices: (token, month) =>
+    request('/rest/v1/rpc/q_create_monthly_invoices', {
+      method: 'POST',
+      token,
+      body: {
+        p_month: month
+      }
     })
 };
 }

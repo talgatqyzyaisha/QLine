@@ -54,7 +54,16 @@ test('patient, clinic and platform views retain roles and labelled responsive ta
  for(const [role,fns]of [['patient',[profile,appointments]],['owner',[dashboard]],['dentist',[dashboard]],['platform_admin',[admin]]]){
   setRole(role);for(const fn of fns)checkHtml((await fn(ctx)).html);
   if(role==='owner')for(const tab of ['schedule','appointments','doctors','services','profile','analytics','notifications']){location.search='?tab='+tab;const page=await dashboard(ctx);checkHtml(page.html);if(tab==='appointments'){assert.match(page.html,/class="cell-label"/);assert.match(page.html,/data-status="confirmed"/);}}
-  if(role==='platform_admin')for(const tab of ['categories','complaints','users','audit']){location.search='?tab='+tab;checkHtml((await admin(ctx)).html);}
+  if(role==='platform_admin')for(const tab of ['categories','complaints','users','audit','finance']){
+  location.search='?tab='+tab;
+  const page=await admin(ctx);
+  checkHtml(page.html);
+  if(tab==='finance'){
+    assert.ok(page.html.includes('invoice-generate-form'));
+    assert.ok(page.html.includes('invoice-month'));
+    assert.ok(page.html.includes('Сформировать счета'));
+  }
+}
   location.search='';
  }
  user=null;

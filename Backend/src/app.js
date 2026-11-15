@@ -263,6 +263,28 @@ export function createApp({ env = process.env, client: suppliedClient, config: s
     }
   );
 
+  app.post('/api/admin/invoices/generate', async (req, res) => {
+  if (!req.identity?.id || !req.access) {
+    throw new AppError('UNAUTHORIZED', 401);
+  }
+
+  const { service_month } = req.body || {};
+
+  if (
+    typeof service_month !== 'string' ||
+    !/^\d{4}-\d{2}-01$/.test(service_month)
+  ) {
+    throw new AppError('INVALID', 422);
+  }
+
+  const result = await client.adminGenerateInvoices(
+    req.access,
+    service_month
+  );
+
+  res.json(result);
+});
+
   app.get('/api/admin/payment-receipts', async (req, res) => {
     if (!req.identity?.id || !req.access) {
       throw new AppError('UNAUTHORIZED', 401);

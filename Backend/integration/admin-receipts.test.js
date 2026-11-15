@@ -102,6 +102,19 @@ async function withServer(run, adminAllowed = true) {
       };
     },
 
+    adminGenerateInvoices: async (token, month) => {
+      calls.push({ type: 'generate-invoices', token, month });
+
+      if (token !== jwt || !adminAllowed) {
+        throw new AppError('FORBIDDEN', 403);
+      }
+
+      return {
+        success: true,
+        service_month: month
+      };
+    },
+
     rpc: async () => []
   };
 
@@ -249,6 +262,82 @@ test('invalid review action is rejected', () =>
     assert.equal(response.status, 422);
     assert.equal(
       calls.some(call => call.type === 'review'),
+      false
+    );
+  })
+);
+
+test('admin can generate monthly invoices', () =>
+  withServer(async ({ login, request, calls }) => {
+    const jar = await login();
+
+    const response = await request(
+      '/api/admin/invoices/generate',
+      { service_month: '2026-10-01' },
+      jar
+    );
+
+    assert.equal(response.status, 200);
+
+    const result = await response.json();
+
+    assert.equal(result.service_month, '2026-10-01');
+
+    assert.ok(calls.some(call =>
+      call.type === 'generate-invoices' &&
+      call.month === '2026-10-01'
+    ));
+  })
+);
+
+test('unauthorized user cannot generate invoices', () =>
+  withServer(async ({ request, calls }) => {
+    const response = await request(
+      '/api/admin/invoices/generate',
+      { service_month: '2026-10-01' }
+    );
+
+    assert.equal(response.status, 401);
+
+    assert.equal(
+      calls.some(call => call.type === 'generate-invoices'),
+      false
+    );
+  })
+);
+
+test('non-admin user cannot generate invoices', () =>
+  withServer(async ({ login, request, calls }) => {
+    const jar = await login();
+
+    const response = await request(
+      '/api/admin/invoices/generate',
+      { service_month: '2026-10-01' },
+      jar
+    );
+
+    assert.equal(response.status, 403);
+
+    assert.ok(calls.some(call =>
+      call.type === 'generate-invoices'
+    ));
+  }, false)
+);
+
+test('invalid invoice month is rejected', () =>
+  withServer(async ({ login, request, calls }) => {
+    const jar = await login();
+
+    const response = await request(
+      '/api/admin/invoices/generate',
+      { service_month: '2026-10-15' },
+      jar
+    );
+
+    assert.equal(response.status, 422);
+
+    assert.equal(
+      calls.some(call => call.type === 'generate-invoices'),
       false
     );
   })

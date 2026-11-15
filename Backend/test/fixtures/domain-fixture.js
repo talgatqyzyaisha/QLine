@@ -234,6 +234,8 @@ export function demoOperation(state,user,method,path,body={
     if(path==='/admin'&&method==='GET')return {
       clinics:state.clinics,services:state.services,audit:state.audit.slice(0,100),users:state.users,complaints:state.complaints,appointments:state.appointments.length
     };
+    if(path==='/admin/invoices'&&method==='GET')return [];
+    if(path==='/admin/payment-receipts'&&method==='GET')return [];
     if(path.startsWith('/admin/clinics/')&&method==='PATCH'){
       const c=state.clinics.find(c=>c.id===path.split('/')[3]);
       if(!c)fail('NOT_FOUND',404);
