@@ -361,8 +361,15 @@ export function createApp({ env = process.env, client: suppliedClient, config: s
     if (!signed?.signedURL) {
       throw new AppError('STORAGE_ERROR', 502);
     }
-
-    res.json({ url: signed.signedURL });
+    
+    const signedUrl = signed.signedURL.startsWith('http')
+      ? signed.signedURL
+      : new URL(
+          '/storage/v1' + signed.signedURL,
+          process.env.SUPABASE_URL
+        ).toString();
+        
+    res.json({ url: signedUrl });
   });
 
   app.post('/api/admin/payment-receipts/:id/review', async (req, res) => {
