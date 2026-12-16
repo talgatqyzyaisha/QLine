@@ -300,7 +300,7 @@ export async function admin(ctx){
             <div>
               <h3>${esc(r.clinic_name||'')}</h3>
               <p>${esc(dateLabel(r.service_month))}</p>
-              <strong>${money(r.amount_kzt)}</strong>
+              <strong>${money(r.invoice_amount_kzt)}</strong>
               <p class="muted">${statusLabel(r.status)}</p>
               ${r.rejection_reason?`<p>${esc(r.rejection_reason)}</p>`:''}
             </div>
