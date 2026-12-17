@@ -1,22 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --primary:#175CD3;
-  --primary-hover:#124BAE;
-  --secondary:#14B8A6;
-  --background:#F8FAFC;
-  --surface:#FFF;
-  --text:#101828;
-  --muted:#667085;
-  --border:#E4E7EC;
+  --primary:#477DB5;
+  --primary-hover:#386A9F;
+  --secondary:#7899B8;
+  --background:#F1F5FA;
+  --surface:#F8FAFD;
+  --text:#293B50;
+  --muted:#718095;
+  --border:#DCE4F2;
   --success:#067647;
   --danger:#B42318;
   --radius:12px;
   --card-radius:16px;
-  --scroll-thumb:#98A2B3;
-  --scroll-track:#F8FAFC;
-  --scroll-hover:#667085;
-  --scroll-active:#475467;
-  --display:'Manrope',Arial,sans-serif;
-  --sans:'Inter',Arial,sans-serif;
+  --scroll-thumb:#A5B2BF;
+  --scroll-track:#F8F8F6;
+  --scroll-hover:#74808D;
+  --scroll-active:#52677C;
+  --display:'Onest',Arial,sans-serif;
+  --sans:'Onest',Arial,sans-serif;
   --page-max:1240px;
   --section-gap:80px
 }
@@ -643,8 +645,8 @@ svg {
   min-height:39px
 }
 .soft-section {
-  background:#EFF4FA;
-  padding:65px 0
+  background: #EAF1F8;
+  padding: 65px 0;
 }
 .steps {
   display:grid;
