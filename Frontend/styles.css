@@ -228,15 +228,34 @@ svg {
   gap:28px
 }
 .logo {
-  display:inline-flex;
-  align-items:center;
-  gap:9px;
-  color:var(--primary);
-  font:800 30px/1 var(--display);
-  letter-spacing:-1.3px
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: auto;
+  color: var(--primary);
+  font: 800 24px/1 var(--display);
+  letter-spacing: -1.3px;
+  flex-shrink: 0;
+}
+
+.logo img,
+.logo svg {
+  width: 42px;
+  height: 42px;
+  max-width: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 .logo-dot {
-  color:var(--secondary)
+  color: var(--secondary);
+}
+.footer .logo {
+  font-size: 24px;
+}
+.header-inner > .logo,
+.header-actions {
+  flex-shrink: 0;
 }
 .nav-links {
   display:flex;
@@ -482,6 +501,7 @@ svg {
   display:flex;
   flex-direction:column;
   align-items:flex-start;
+  text-align:center;
   transition:box-shadow .16s,border-color .16s
 }
 .service-card:hover {
@@ -492,7 +512,10 @@ svg {
   width:41px;
   height:41px;
   margin-bottom:17px;
-  background:#EDF4FF
+  background:#EDF4FF;
+  align-self:flex-start;
+  margin-top:auto;
+  margin-bottom:auto
 }
 .service-card:nth-child(3n) .well {
   background:#EBF8F5;
@@ -506,7 +529,7 @@ svg {
 }
 .service-card .service-bottom {
   display:flex;
-  justify-content:space-between;
+  justify-content:flex-end;
   align-items:center;
   gap:8px;
   width:100%;
@@ -706,9 +729,6 @@ svg {
   display:grid;
   grid-template-columns:1.4fr 1fr 1fr 1fr;
   gap:40px
-}
-.footer .logo {
-  font-size:26px
 }
 .footer .logo svg {
   width:30px;
@@ -2009,7 +2029,6 @@ dialog {
   .header-actions .logout-desktop { display: none; }
   .header-actions > .btn.primary { padding-inline: 12px; font-size: 12px; }
   .logo { font-size: 27px; gap: 7px; }
-  .logo svg { width: 32px; height: 32px; }
   .language button { min-width: 32px; padding-inline: 4px; }
   .mobile-menu.open { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .search-panel { grid-template-columns: minmax(0, 1fr); padding: 8px 16px; }
@@ -2132,8 +2151,6 @@ dialog {
 }
 
 @media (max-width: 359px) {
-  .logo { font-size: 24px; }
-  .logo svg { width: 28px; height: 28px; }
   .header-inner { column-gap: 4px; }
   .language button { min-width: 28px; }
   .service-grid, .partner-features, .stats { grid-template-columns: minmax(0, 1fr); }

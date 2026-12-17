@@ -47,7 +47,7 @@ function header(){
   return `<header class="topbar"><div class="container header-inner">${logo()}<nav class="nav-links" aria-label="${L('Основная навигация','Негізгі навигация')}"><a href="/clinics">${L('Найти стоматолога','Тіс дәрігерін табу')}</a><a href="/clinics">${L('Клиники','Клиникалар')}</a><a href="/#services">${L('Услуги','Қызметтер')}</a><a href="/#how-it-works">${L('Как это работает','Қалай жұмыс істейді')}</a></nav><div class="header-actions"><div class="language"><button data-lang="ru" class="${lang==='ru'?'active':''}" aria-pressed="${lang==='ru'}">RU</button><span>/</span><button data-lang="kz" class="${lang==='kz'?'active':''}" aria-pressed="${lang==='kz'}">KZ</button></div><a class="btn ghost ${user?'user-button':''}" href="${user?'/my-appointments':'/login'}">${user?icon('user'):''}${user?L('Мой кабинет','Жеке кабинет'):L('Войти','Кіру')}</a><a class="btn primary" href="${user&&['owner','administrator','dentist', 'platform_admin'].includes(user.role)?'/clinic-dashboard':'/clinic-register'}">${L('Для клиник','Клиникаларға')}</a>${user?`<button class="btn ghost logout-desktop" data-action="logout" aria-label="${L('Выйти','Шығу')}">${icon('logout')}</button>`:''}<button class="btn menu-button" data-action="menu" aria-expanded="false" aria-controls="mobile-menu" aria-label="${L('Открыть меню','Мәзірді ашу')}">${icon('menu')}</button></div></div><nav class="mobile-menu" id="mobile-menu" hidden aria-label="${L('Мобильное меню','Мобильді мәзір')}"><a href="/clinics">${L('Найти стоматолога','Тіс дәрігерін табу')}</a><a href="/#services">${L('Услуги','Қызметтер')}</a><a href="/#how-it-works">${L('Как это работает','Қалай жұмыс істейді')}</a><a href="/my-appointments">${L('Мои записи','Менің жазылуларым')}</a><a href="/clinic-register">${L('Подключить клинику','Клиниканы қосу')}</a>${user&&['owner','administrator','dentist', 'platform_admin'].includes(user.role)?`<a href="/clinic-dashboard">${L('Кабинет клиники','Клиника кабинеті')}</a>`:''}${user?`<button class="btn small" data-action="logout">${L('Выйти','Шығу')}</button>`:`<a href="/login">${L('Войти','Кіру')}</a>`}${user?.role==='platform_admin'?`<a href="/admin">${L('Администрирование','Әкімшілік')}</a>`:''}</nav></header>`;
 }
 function footer(){
-  return `<footer class="footer"><div class="container"><div class="footer-grid"><div>${logo()}<p>${L('Ваша улыбка начинается<br>с правильного выбора.','Күлкіңіз дұрыс<br>таңдаудан басталады.')}</p></div><div><h4>${L('Для пациентов','Пациенттерге')}</h4><div class="footer-links"><a href="/clinics">${L('Найти клинику','Клиника табу')}</a><a href="/#services">${L('Популярные услуги','Танымал қызметтер')}</a><a href="/my-appointments">${L('Мои записи','Менің жазылуларым')}</a><a href="/#how-it-works">${L('Как это работает','Қалай жұмыс істейді')}</a></div></div><div><h4>${L('Для клиник','Клиникаларға')}</h4><div class="footer-links"><a href="/clinic-register">${L('Стать партнёром','Серіктес болу')}</a><a href="/clinic-dashboard">${L('Кабинет клиники','Клиника кабинеті')}</a></div></div><div><h4>QLine</h4><div class="footer-links"><a href="/about">${L('О платформе','Платформа туралы')}</a><a href="/contacts">${L('Контакты','Байланыс')}</a><span>${L('Сделано для Казахстана','Қазақстан үшін жасалған')}</span></div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} QLine. ${L('Забота начинается с выбора.','Қамқорлық таңдаудан басталады.')}</span><div class="legal-links"><a href="/legal/privacy">${L('Конфиденциальность','Құпиялылық')}</a><a href="/legal/agreement">${L('Пользовательское соглашение','Пайдаланушы келісімі')}</a><a href="/legal/terms">${L('Условия использования','Пайдалану шарттары')}</a></div></div><p class="footer-note" style="max-width:none">¹ ${L('Напоминания доступны после подключения провайдера уведомлений.','Еске салу хабарлама провайдері қосылғаннан кейін қолжетімді.')}</p></div></footer>`;
+  return `<footer class="footer"><div class="container"><div class="footer-grid"><div>${logo()}<p>${L('Онлайн-запись в стоматологии','Стоматологияларға онлайн жазылу')}</p></div><div><h4>${L('Для пациентов','Пациенттерге')}</h4><div class="footer-links"><a href="/clinics">${L('Найти клинику','Клиника табу')}</a><a href="/#services">${L('Популярные услуги','Танымал қызметтер')}</a><a href="/my-appointments">${L('Мои записи','Менің жазылуларым')}</a><a href="/#how-it-works">${L('Как это работает','Қалай жұмыс істейді')}</a></div></div><div><h4>${L('Для клиник','Клиникаларға')}</h4><div class="footer-links"><a href="/clinic-register">${L('Стать партнёром','Серіктес болу')}</a><a href="/clinic-dashboard">${L('Кабинет клиники','Клиника кабинеті')}</a></div></div><div><h4>QLine</h4><div class="footer-links"><a href="/about">${L('О платформе','Платформа туралы')}</a><a href="/contacts">${L('Контакты','Байланыс')}</a><span>${L('Сделано для Казахстана','Қазақстан үшін жасалған')}</span></div></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} QLine.</span><div class="legal-links"><a href="/legal/privacy">${L('Конфиденциальность','Құпиялылық')}</a><a href="/legal/agreement">${L('Пользовательское соглашение','Пайдаланушы келісімі')}</a><a href="/legal/terms">${L('Условия использования','Пайдалану шарттары')}</a></div></div><p class="footer-note" style="max-width:none"></p></div></footer>`;
 }
 async function info(path){
   let legal={
@@ -59,8 +59,8 @@ async function info(path){
   }
   let title,text;
   if(path==='/about'){
-    title=L('Знакомьтесь, QLine','Танысыңыз, QLine');
-    text=L('Мы создаём платформу поиска стоматологических клиник и онлайн-записи в Казахстане. Наша цель — помочь выбрать подходящего врача и удобное время.','Біз Қазақстанда стоматологияларды іздеу және онлайн жазылу платформасын құрып жатырмыз. Мақсатымыз — лайықты дәрігер мен ыңғайлы уақытты таңдауға көмектесу.');
+    title=L('О платформе','Платформа туралы');
+    text=L('Мы собираем стоматологические клиники в одном каталоге, чтобы можно было сравнить услуги, цены и записаться онлайн.','Біз стоматологиялық клиникаларды бір каталогқа жинақтаймыз. Бұл қызметтер мен бағаларды салыстырып, онлайн жазылуға мүмкіндік береді.');
   }else if(path==='/contacts'){
     title=L('Контакты','Байланыс');
     text=legal.contact||L('Контактные данные поддержки будут опубликованы после их утверждения.','Қолдау қызметінің байланыс деректері бекітілгеннен кейін жарияланады.');
@@ -84,14 +84,14 @@ function notFound(){
   };
 }
 function titleFor(path){
-  if(path==='/')return L('Ваша улыбка начинается здесь','Күлкіңіз осы жерден басталады');
+  if(path==='/')return L('Онлайн-запись в стоматологии','Стоматологияларға онлайн жазылу');
   if(path==='/clinics')return L('Каталог стоматологий','Стоматологиялар каталогы');
   if(path.startsWith('/book/'))return L('Онлайн-запись','Онлайн жазылу');
   if(path==='/clinic-dashboard')return L('Кабинет клиники','Клиника кабинеті');
   if(path==='/admin')return L('Администрирование','Әкімшілік');
   if(path==='/my-appointments')return L('Мои записи','Менің жазылуларым');
   if(['/login','/register'].includes(path))return L('Вход','Кіру');
-  return L('Забота о вашей улыбке','Күлкіңізге қамқорлық');
+  return L('Онлайн-запись в стоматологии','Стоматологияларға онлайн жазылу');
 }
 export function go(url){
   history.pushState({
