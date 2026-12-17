@@ -92,7 +92,8 @@ export async function confirmEmail(ctx) {
   const valid = /^[a-zA-Z0-9_-]{20,256}$/.test(token_hash || '') && ['email','signup','recovery'].includes(type);
   return {
     html:`<div class="auth-shell"><h1>${type==='recovery'?L('Смена пароля','Құпиясөзді өзгерту'):L('Подтверждение почты','Поштаны растау')}</h1><p>${valid?L('Нажмите кнопку, чтобы продолжить.','Жалғастыру үшін батырманы басыңыз.'):L('Ссылка недействительна или уже использована. Откройте новую ссылку из письма.','Сілтеме жарамсыз немесе қолданылған. Хаттағы жаңа сілтемені ашыңыз.')}</p><div class="panel"><form id="confirm-form" novalidate><p class="form-error" role="alert"></p><button class="btn primary full" type="submit" ${valid?'':'disabled'}>${L('Продолжить','Жалғастыру')}</button><a class="link spaced" href="/forgot-password">${L('Восстановить доступ','Қолжетімділікті қалпына келтіру')}</a></form></div></div>`,
-    bind(){const form=document.querySelector('#confirm-form');form.onsubmit=async event=>{event.preventDefault();if(!valid)return;const button=form.querySelector('button');button.disabled=true;try{const result=await api('/auth/confirm',{method:'POST',body:{token_hash,type}});await ctx.refreshUser();ctx.go(result.recovery?'/reset-password':safeReturn(result.returnTo));}catch(error){form.querySelector('.form-error').textContent=errorText(error);button.disabled=false;}};}
+    bind(){const form=document.querySelector('#confirm-form');form.onsubmit=async event=>{event.preventDefault();if(!valid)return;const button=form.querySelector('button');button.disabled=true;try{const result=await api('/auth/confirm',{method:'POST',body:{token_hash,type}});await ctx.refreshUser();if (type !== 'recovery' && window.posthog?.__loaded) {
+  window.posthog.capture('registration_completed');}ctx.go(result.recovery?'/reset-password':safeReturn(result.returnTo));}catch(error){form.querySelector('.form-error').textContent=errorText(error);button.disabled=false;}};}
   };
 }
 

@@ -60,14 +60,19 @@ export async function catalog(ctx){
   rows=rows.slice((page-1)*12,page*12);
   return {
     html:`<div class="container page-heading"><div class="breadcrumbs"><a href="/">${L('Главная','Басты бет')}</a>${icon('chevron')}<span>${L('Каталог клиник','Клиникалар каталогы')}</span></div><h1>${L('Стоматологии рядом с вами','Сізге жақын стоматологиялар')}</h1><p>${L('Выбирайте по району, услугам и стоимости.','Район, қызметтер мен құны бойынша таңдаңыз.')}</p></div><div class="container catalog-layout"><div class="catalog-mobile-tools"><button class="btn mobile-filter" type="button" data-action="filters" aria-controls="filters" aria-expanded="false">${icon('filter')}${L('Фильтры','Сүzгілер')}</button></div><aside class="panel filter-panel" id="filters" tabindex="-1"><h3>${L('Подобрать клинику','Клиниканы таңдау')}</h3><form id="filter-form" novalidate>${field('q',L('Название клиники','Клиника атауы'),{value:p.get('q'),placeholder:L('Например, Lumina','Мысалы, Lumina')})}${field('city',L('Город','Қала'),{options:[['',L('Все города','Барлық қалалар')],...cityOptions()],value:p.get('city')})}${field('district',L('Район','Аудан'),{options:[['',L('Все районы','Барлық аудандар')],...['bostandyk','medeu','almaly'].map(d=>[d,districtName(d)])],value:p.get('district')})}${field('service',L('Услуга','Қызмет'),{options:[['',L('Все услуги','Барлық қызметтер')],...services.map(s=>[s.id,nameOf(s,lang)])],value:service})}${field('price',L('Стоимость до, ₸','Ең жоғары баға, ₸'),{type:'number',min:'0',value:p.get('price')})}${field('date',L('Дата приёма','Қабылдау күні'),{type:'date',value:p.get('date'),min:localDate()})}${field('time',L('Время после','Көрсетілген уақыттан кейін'),{type:'time',value:p.get('time'),help:L('Укажите дату для поиска по времени','Уақыт бойынша іздеу үшін күнді көрсетіңіз')})}<button class="btn primary" type="submit">${L('Показать клиники','Клиникаларды көрсету')}</button><a class="btn ghost" href="/clinics">${L('Сбросить фильтры','Сүzгілерді тазалау')}</a></form></aside><section><div class="catalog-toolbar"><p>${L('Найдено клиник','Табылған клиникалар')}: <strong>${total}</strong></p><label><span class="skip">${L('Сортировка','Сұрыптау')}</span><select id="sort" aria-label="${L('Сортировка','Сұрыптау')}"><option value="relevance">${L('По релевантности','Сәйкестігі бойынша')}</option><option value="price" ${p.get('sort')==='price'?'selected':''}>${L('Сначала дешевле','Алдымен арзандары')}</option></select></label></div><div class="cards catalog-cards">${rows.map(clinicCard).join('')||`<div class="empty">${icon('search')}<h2>${L('Подходящих клиник пока нет','Лайықты клиникалар әзірге жоқ')}</h2><p>${L('Попробуйте другую услугу, дату или расширьте поиск.','Басқа қызметті, күнді таңдаңыз немесе іздеуді кеңейтіңіз.')}</p><a class="btn primary" href="/clinics">${L('Очистить фильтры','Сүzгілерді тазалау')}</a></div>`}</div>${total>12?`<div class="pagination">${page>1?`<a class="btn" href="/clinics?${new URLSearchParams({...Object.fromEntries(p),page:page-1})}">←</a>`:''}<span>${page} / ${Math.ceil(total/12)}</span>${page*12<total?`<a class="btn" href="/clinics?${new URLSearchParams({...Object.fromEntries(p),page:page+1})}">→</a>`:''}</div>`:''}</section></div>`,bind(){
-      document.querySelector('#filter-form').onsubmit=e=>{
-        e.preventDefault();
-        const f=new URLSearchParams(new FormData(e.target));
-        if(!f.get('date'))f.delete('time');
-        for(const[k,v]of [...f])if(!v)f.delete(k);
-        f.set('sort',document.querySelector('#sort').value);
-        ctx.go('/clinics?'+f);
-      };
+document.querySelector('#filter-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=new URLSearchParams(new FormData(e.target));
+  if(!f.get('date'))f.delete('time');
+  for(const[k,v]of [...f])if(!v)f.delete(k);
+  f.set('sort',document.querySelector('#sort').value);
+
+  if (window.posthog?.__loaded) {
+    window.posthog.capture('search_performed');
+  }
+
+  ctx.go('/clinics?'+f);
+};
       document.querySelector('#sort').onchange=e=>{
         p.set('sort',e.target.value);
         p.delete('page');
@@ -84,6 +89,11 @@ export async function catalog(ctx){
 }
 export async function detail(ctx,slug){
   const c=await api('/clinics/'+encodeURIComponent(slug));
+
+  if (window.posthog?.__loaded) {
+    window.posthog.capture('clinic_view');
+  }
+
   return {
     html:`<div class="container page-heading"><div class="breadcrumbs"><a href="/">${L('Главная','Басты бет')}</a>${icon('chevron')}<a href="/clinics">${L('Клиники','Клиникалар')}</a>${icon('chevron')}<span>${esc(c.name)}</span></div><div class="gallery gallery-single"><img src="${esc(clinicImageSrc(c))}" width="900" height="545" alt="${L('Иллюстрация интерьера клиники','Клиника интерьерінің иллюстрациясы')}"></div></div><div class="container detail-layout"><div class="detail-body"><div class="eyebrow">${L('СТОМАТОЛОГИЧЕСКАЯ КЛИНИКА','СТОМАТОЛОГИЯЛЫҚ КЛИНИКА')}</div><h1>${esc(c.name)}</h1><div class="address">${icon('pin')}${esc(clinicAddress(c))} · ${districtName(c.district)}</div><p>${esc(lang==='ru'?c.descriptionRu:c.descriptionKz)}</p><nav class="detail-tabs"><a href="#detail-services">${L('Услуги и цены','Қызметтер мен бағалар')}</a><a href="#detail-doctors">${L('Врачи','Дәрігерлер')}</a><a href="#detail-info">${L('О клинике','Клиника туралы')}</a></nav><section class="detail-section" id="detail-services"><h2>${L('Услуги и цены','Қызметтер мен бағалар')}</h2>${c.services.map(id=>`<div class="service-row"><a href="/book/${esc(c.slug)}?service=${id}">${esc(serviceName(id))}</a><strong>${priceLabel(c,id)}</strong></div>`).join('')}<p class="muted spaced"><small>${L('Окончательную стоимость уточняйте в клинике.','Нақты бағаны клиникадан біліңіз.')}</small></p></section><section class="detail-section" id="detail-doctors"><h2>${L('Специалисты клиники','Клиника мамандары')}</h2>${c.doctors.map(d=>`<div class="doctor-card"><span class="avatar">${esc(d.initials)}</span><div><h3>${esc(doctorName(d))}</h3><p>${esc(serviceName(d.specialty))}</p></div><a class="btn small" href="/book/${esc(c.slug)}?dentist=${esc(d.id)}">${L('Записаться','Жазылу')}</a></div>`).join('')}</section><section class="detail-section" id="detail-info"><h2>${L('О клинике','Клиника туралы')}</h2><div class="info-list"><span>${icon('clock')}${L('Часы работы','Жұмыс уақыты')}: ${esc(c.hours)}</span><span>${icon('pin')}${esc(clinicAddress(c))}</span></div><div class="notice warning spaced">${L('Заявку можно отменить в личном кабинете или отправить запрос на перенос.','Жеке кабинетте жазылудан бас тартуға немесе уақытын ауыстыруға сұрау жіберуге болады.')}</div></section></div><aside class="panel summary"><span class="well">${icon('calendar')}</span><h3 class="spaced">${L('Когда вам<br>удобно прийти?','Сізге қай уақытта<br>келу ыңғайлы?')}</h3><p>${L('Выберите услугу, врача и удобное время. Заявка оформляется без звонков.','Қызметті, дәрігерді және ыңғайлы уақытты таңдаңыз. Өтінім қоңыраусыз рәсімделеді.')}</p><div class="summary-line"><small>${L('Консультация','Кеңес')}</small><strong>${Number.isFinite(c.price)?money(c.price):L('Цена по запросу','Бағасы сұрау бойынша')}</strong></div><a class="btn primary" href="/book/${esc(c.slug)}">${L('Записаться онлайн','Онлайн жазылу')}${icon('arrow')}</a></aside></div>`,bind(){
     }

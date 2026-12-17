@@ -105,6 +105,11 @@ export async function render(scroll=false){
   document.querySelector('#app').innerHTML=header()+`<main id="main" tabindex="-1">${skeleton()}</main>`+footer();
   bindShell();
   const path=location.pathname.replace(/\/$/,'')||'/';
+  if (window.posthog?.__loaded) {
+  window.posthog.capture('$pageview', {
+    $current_url: location.href
+  });
+}
   document.title=titleFor(path)+' · QLine';
   let page;
   try{

@@ -52,9 +52,15 @@ export function createApp({ env = process.env, client: suppliedClient, config: s
   if (config.trustProxy) app.set('trust proxy', 1);
   app.use(helmet({
     contentSecurityPolicy: { directives: {
-      defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com'], imgSrc: ["'self'", config.url, 'data:'],
-      connectSrc: ["'self'"], objectSrc: ["'none'"], baseUri: ["'self'"], frameAncestors: ["'none'"],
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://us-assets.i.posthog.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", config.url, 'data:'],
+      connectSrc: ["'self'", 'https://us.i.posthog.com'],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"],
+      frameAncestors: ["'none'"],
       ...(config.production ? {} : { upgradeInsecureRequests: null })
     } },
     referrerPolicy: { policy: 'no-referrer' },

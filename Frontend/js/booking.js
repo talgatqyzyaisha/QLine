@@ -104,10 +104,17 @@ export async function booking(ctx,slug){
               slot_id:slot.id,...details,idempotency_key:key
             }
           });
+          if (window.posthog?.__loaded) {
+            window.posthog.capture('booking_completed');
+          }
           ctx.go('/booking-success/'+a.id);
           return;
         }
         if(step===2)await loadSlots();
+        if (step === 1 && window.posthog?.__loaded) {
+          window.posthog.capture('booking_started');
+        }
+        
         step++;
         draw();
         document.querySelector('#booking-form h2').setAttribute('tabindex','-1');
